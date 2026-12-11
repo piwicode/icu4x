@@ -556,6 +556,27 @@ where
     pub fn reserve(&mut self, additional: usize) {
         self.values.lm_reserve(additional)
     }
+
+    /// Shrinks the capacity of the [`LiteMap`] as much as possible.
+    ///
+    /// See [`Vec::shrink_to_fit()`] for more information.
+    ///
+    /// [`Vec::shrink_to_fit()`]: alloc::vec::Vec::shrink_to_fit
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use litemap::LiteMap;
+    ///
+    /// let mut map: LiteMap<i32, &str> = LiteMap::with_capacity(10);
+    /// map.insert(1, "one");
+    /// map.insert(2, "two");
+    /// map.shrink_to_fit();
+    /// assert_eq!(map.into_tuple_vec().capacity(), 2);
+    /// ```
+    pub fn shrink_to_fit(&mut self) {
+        self.values.lm_shrink_to_fit()
+    }
 }
 
 impl<K, V, S> LiteMap<K, V, S>
@@ -1770,5 +1791,28 @@ mod test {
         assert_eq!(map.get(&1), Some(&15));
         map.entry(2).and_modify(|v| *v += 5).or_insert(20);
         assert_eq!(map.get(&2), Some(&20));
+    }
+
+    #[test]
+    fn shrink_to_fit() {
+        let mut map: LiteMap<i32, &str> = LiteMap::with_capacity(16);
+        map.insert(1, "one");
+        map.insert(2, "two");
+        map.insert(3, "three");
+        assert!(map.values.capacity() >= 16);
+
+        map.shrink_to_fit();
+        assert_eq!(map.values.capacity(), 3);
+        assert_eq!(map.get(&1), Some(&"one"));
+        assert_eq!(map.get(&2), Some(&"two"));
+        assert_eq!(map.get(&3), Some(&"three"));
+
+        assert_eq!(map.remove(&2), Some("two"));
+        map.shrink_to_fit();
+        assert_eq!(map.values.capacity(), 2);
+
+        map.clear();
+        map.shrink_to_fit();
+        assert_eq!(map.values.capacity(), 0);
     }
 }

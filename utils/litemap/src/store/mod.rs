@@ -96,6 +96,11 @@ pub trait StoreMut<K, V>: Store<K, V> {
     /// Implementations may ignore the argument if they do not support pre-allocating capacity.
     fn lm_reserve(&mut self, additional: usize);
 
+    /// Shrinks the capacity of the store as much as possible.
+    ///
+    /// Implementations may ignore this if they do not support shrinking capacity.
+    fn lm_shrink_to_fit(&mut self) {}
+
     /// Gets a key/value pair at the specified index, with a mutable value.
     fn lm_get_mut(&mut self, index: usize) -> Option<(&K, &mut V)>;
 

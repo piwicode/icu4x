@@ -73,6 +73,11 @@ impl<K, V> StoreMut<K, V> for Vec<(K, V)> {
     }
 
     #[inline]
+    fn lm_shrink_to_fit(&mut self) {
+        self.shrink_to_fit()
+    }
+
+    #[inline]
     fn lm_get_mut(&mut self, index: usize) -> Option<(&K, &mut V)> {
         self.as_mut_slice().get_mut(index).map(map_f_mut)
     }
